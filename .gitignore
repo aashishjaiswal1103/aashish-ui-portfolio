@@ -1,0 +1,11 @@
+node_modules/
+.next/
+out/
+.vercel/
+.env*
+!.env.example
+*.tsbuildinfo
+next-env.d.ts
+*.log
+# npm is used for this project. The local pnpm lockfile is empty.
+pnpm-lock.yaml
