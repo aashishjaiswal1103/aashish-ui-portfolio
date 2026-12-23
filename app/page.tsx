@@ -1,3 +1,4 @@
+import { getProjects } from "@/lib/projects"
 import { existsSync } from "node:fs"
 import { SidebarNav } from "@/components/sidebar-nav"
 import { MobileNav } from "@/components/mobile-nav"
@@ -16,7 +17,7 @@ export default function HomePage() {
 
       <main className="lg:ml-20">
         <HeroSection />
-        <ProjectsShowcase />
+        <ProjectsShowcase projects={getProjects()} />
         <TechSkills />
         <ClosingCTA resume={existsSync("public/resume.pdf") ? "/resume.pdf" : undefined} />
       </main>

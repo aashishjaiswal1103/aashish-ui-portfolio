@@ -1,5 +1,6 @@
-// Use public image paths and full project URLs when available.
-export const projects = [
+import { readdirSync } from "node:fs"
+
+const projects = [
   {
     "id": 1,
     "title": "Goofii",
@@ -11,8 +12,8 @@ export const projects = [
       "Mobile UI",
       "Figma"
     ],
-    "image": "",
-    "url": ""
+    "url": "",
+    "folder": "goofii"
   },
   {
     "id": 2,
@@ -25,8 +26,8 @@ export const projects = [
       "UI Design",
       "Prototyping"
     ],
-    "image": "",
-    "url": ""
+    "url": "",
+    "folder": "novix"
   },
   {
     "id": 3,
@@ -39,8 +40,8 @@ export const projects = [
       "User Experience",
       "Freelance"
     ],
-    "image": "",
-    "url": ""
+    "url": "",
+    "folder": "mouj-mahal"
   },
   {
     "id": 4,
@@ -52,8 +53,8 @@ export const projects = [
       "Dashboard Design",
       "UI/UX"
     ],
-    "image": "",
-    "url": ""
+    "url": "",
+    "folder": "yoga-pose-perfect"
   },
   {
     "id": 5,
@@ -65,8 +66,8 @@ export const projects = [
       "Information Architecture",
       "Web UI"
     ],
-    "image": "",
-    "url": ""
+    "url": "",
+    "folder": "recruiter-x"
   },
   {
     "id": 6,
@@ -77,8 +78,8 @@ export const projects = [
       "UI/UX",
       "Legal Services"
     ],
-    "image": "",
-    "url": ""
+    "url": "",
+    "folder": "advocate"
   },
   {
     "id": 7,
@@ -89,8 +90,8 @@ export const projects = [
       "UI Design",
       "Mood Tracking"
     ],
-    "image": "",
-    "url": ""
+    "url": "",
+    "folder": "mood-tracker"
   },
   {
     "id": 8,
@@ -101,8 +102,8 @@ export const projects = [
       "UI Design",
       "Interaction Design"
     ],
-    "image": "",
-    "url": ""
+    "url": "",
+    "folder": "checklist-design"
   },
   {
     "id": 9,
@@ -113,8 +114,8 @@ export const projects = [
       "Logo Design",
       "Visual Identity"
     ],
-    "image": "",
-    "url": ""
+    "url": "",
+    "folder": "shahi-rasoda-logo"
   },
   {
     "id": 10,
@@ -125,8 +126,8 @@ export const projects = [
       "UI/UX",
       "Scheduling"
     ],
-    "image": "",
-    "url": ""
+    "url": "",
+    "folder": "schedule-tracker"
   },
   {
     "id": 11,
@@ -137,7 +138,22 @@ export const projects = [
       "UI/UX",
       "Analytics"
     ],
-    "image": "",
-    "url": ""
+    "url": "",
+    "folder": "restaurant-intelligence-system"
   }
 ]
+
+export function getProjects() {
+  return projects.map(project => {
+    const directory = "projects/" + project.folder
+    const images = readdirSync("public/" + directory, { withFileTypes: true })
+      .filter(entry => entry.isFile() && !entry.name.startsWith(".") && /\.(png|jpe?g|webp|avif|gif)$/i.test(entry.name))
+      .map(entry => entry.name)
+      .sort((a, b) => Number(/^cover\./i.test(b)) - Number(/^cover\./i.test(a))
+        || a.localeCompare(b, "en", { numeric: true }))
+      .map(name => "/" + directory + "/" + encodeURIComponent(name))
+    return { ...project, images }
+  })
+}
+
+export type Project = ReturnType<typeof getProjects>[number]

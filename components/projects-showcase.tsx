@@ -2,12 +2,10 @@
 
 import { useState, useRef, useEffect } from "react"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
-import { projects } from "@/lib/projects"
+import type { Project } from "@/lib/projects"
 
-type Project = (typeof projects)[number]
-
-export function ProjectsShowcase() {
-  const [selectedProject, setSelectedProject] = useState<(typeof projects)[0] | null>(null)
+export function ProjectsShowcase({ projects }: { projects: Project[] }) {
+  const [selectedProject, setSelectedProject] = useState<Project | null>(null)
   const [isPaused, setIsPaused] = useState(false)
   const scrollContainerRef = useRef<HTMLDivElement>(null)
   const direction = useRef(1)
@@ -46,7 +44,7 @@ export function ProjectsShowcase() {
           style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
         >
           {projects.map(project => (
-            <FolderCard key={project.id} project={project} onClick={() => project.url ? window.open(project.url, "_blank", "noopener,noreferrer") : setSelectedProject(project)} />
+            <FolderCard total={projects.length} key={project.id} project={project} onClick={() => project.url ? window.open(project.url, "_blank", "noopener,noreferrer") : setSelectedProject(project)} />
           ))}
         </div>
       </div>
@@ -58,8 +56,11 @@ export function ProjectsShowcase() {
             <DialogTitle className="text-2xl">{selectedProject?.title}</DialogTitle>
             <DialogDescription>{selectedProject?.category}</DialogDescription>
           </DialogHeader>
-          {selectedProject && <Cover project={selectedProject} />}
+          {selectedProject && <Cover total={projects.length} project={selectedProject} />}
           <p className="leading-relaxed">{selectedProject?.description}</p>
+          {selectedProject?.images.slice(1).map((src, index) => (
+            <img key={src} src={src} alt={selectedProject.title + " screenshot " + (index + 2)} loading="lazy" className="w-full" />
+          ))}
         </DialogContent>
       </Dialog>
     </section>
@@ -74,15 +75,15 @@ const coverStyles = [
   "bg-black text-white font-mono tracking-tighter",
 ]
 
-function Cover({ project }: { project: Project }) {
-  if (project.image) return (
-    <img src={project.image} alt={project.title} loading="lazy"
+function Cover({ project, total }: { project: Project; total: number }) {
+  if (project.images[0]) return (
+    <img src={project.images[0]} alt={project.title} loading="lazy"
       className="w-full h-full object-contain transition-transform duration-500 group-hover:scale-[1.03]" />
   )
   return (
     <span aria-hidden="true" className={"relative flex h-full min-h-48 items-center justify-center text-center " + coverStyles[(project.id - 1) % coverStyles.length]}>
       <span className="absolute left-5 right-5 top-5 flex items-center justify-between border-b border-current/25 pb-2 font-mono text-xs font-normal tracking-normal not-italic">
-        <span>AJ</span> <span>{String(project.id).padStart(2, "0")} / {String(projects.length).padStart(2, "0")}</span>
+        <span>AJ</span> <span>{String(project.id).padStart(2, "0")} / {String(total).padStart(2, "0")}</span>
       </span>
       <span className={"mt-8 px-4 text-balance leading-none transition-transform duration-500 group-hover:scale-105 " + (project.title.length > 17 ? "text-3xl md:text-4xl" : "text-4xl md:text-5xl")}>
         {project.title}
@@ -91,14 +92,14 @@ function Cover({ project }: { project: Project }) {
   )
 }
 
-function FolderCard({ project, onClick }: { project: Project; onClick: () => void }) {
+function FolderCard({ project, total, onClick }: { project: Project; total: number; onClick: () => void }) {
   return (
     <button type="button" onClick={onClick}
       className="group relative flex w-64 shrink-0 cursor-pointer flex-col text-left sm:w-72 md:w-80">
       <span className="absolute -top-2 left-4 h-6 w-16 rounded-t-3xl bg-foreground sm:-top-3 sm:left-6 sm:h-8 sm:w-24" />
       <span className="relative flex w-full flex-1 flex-col overflow-hidden rounded-3xl border bg-card shadow-sm transition-transform duration-500 hover:-translate-y-1">
         <span className="block h-48 overflow-hidden sm:h-56 md:h-64">
-          <Cover project={project} />
+          <Cover total={total} project={project} />
         </span>
         <span className="bg-foreground px-4 py-3 text-background sm:px-6 sm:py-4">
           <span className="block text-lg font-bold sm:text-xl">{project.title}</span>
