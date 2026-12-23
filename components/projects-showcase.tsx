@@ -56,7 +56,11 @@ export function ProjectsShowcase({ projects }: { projects: Project[] }) {
             <DialogTitle className="text-2xl">{selectedProject?.title}</DialogTitle>
             <DialogDescription>{selectedProject?.category}</DialogDescription>
           </DialogHeader>
-          {selectedProject && <Cover total={projects.length} project={selectedProject} />}
+          {selectedProject && (selectedProject.images.length ? (
+            <img src={selectedProject.images[0]} alt={selectedProject.title} className="w-full" />
+          ) : (
+            <Cover total={projects.length} project={selectedProject} />
+          ))}
           <p className="leading-relaxed">{selectedProject?.description}</p>
           {selectedProject?.images.slice(1).map((src, index) => (
             <img key={src} src={src} alt={selectedProject.title + " screenshot " + (index + 2)} loading="lazy" className="w-full" />
@@ -67,21 +71,9 @@ export function ProjectsShowcase({ projects }: { projects: Project[] }) {
   )
 }
 
-const coverStyles = [
-  "bg-neutral-100 text-black font-black tracking-tighter",
-  "bg-neutral-900 text-white font-light tracking-wide",
-  "bg-stone-200 text-black font-serif italic",
-  "bg-neutral-100 text-black font-light tracking-tight",
-  "bg-black text-white font-mono tracking-tighter",
-]
-
 function Cover({ project, total }: { project: Project; total: number }) {
-  if (project.images[0]) return (
-    <img src={project.images[0]} alt={project.title} loading="lazy"
-      className="w-full h-full object-contain transition-transform duration-500 group-hover:scale-[1.03]" />
-  )
   return (
-    <span aria-hidden="true" className={"relative flex h-full min-h-48 items-center justify-center text-center " + coverStyles[(project.id - 1) % coverStyles.length]}>
+    <span aria-hidden="true" className="relative flex h-full min-h-48 items-center justify-center bg-stone-200 text-center font-serif italic text-black">
       <span className="absolute left-5 right-5 top-5 flex items-center justify-between border-b border-current/25 pb-2 font-mono text-xs font-normal tracking-normal not-italic">
         <span>AJ</span> <span>{String(project.id).padStart(2, "0")} / {String(total).padStart(2, "0")}</span>
       </span>
