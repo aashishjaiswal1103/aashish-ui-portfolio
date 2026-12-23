@@ -140,6 +140,24 @@ const projects = [
     ],
     "url": "",
     "folder": "restaurant-intelligence-system"
+  },
+  {
+    "id": 12,
+    "title": "AI Mom",
+    "category": "AI Interface Design",
+    "description": "",
+    "tags": ["UI/UX", "AI"],
+    "url": "",
+    "folder": "ai-mom"
+  },
+  {
+    "id": 13,
+    "title": "Game",
+    "category": "Game Interface Design",
+    "description": "",
+    "tags": ["Game UI", "Interaction Design"],
+    "url": "",
+    "folder": "game"
   }
 ]
 
